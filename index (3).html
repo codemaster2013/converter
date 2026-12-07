@@ -2769,6 +2769,7 @@ body{
 <meta name="apple-mobile-web-app-title" content="PDF Converter">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script src="pwa.js"></script>
+<script src="mg-wrapped.js"></script>
 <script src="mg-libs.js"></script>
 <script src="mg-icons.js"></script>
 <script src="mg-appicon.js"></script>
@@ -5541,7 +5542,7 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = 'lib-pdf.worker.min.js';
 // Stats
 var _vStats=JSON.parse(localStorage.getItem('mgp_vip_stats')||'{"converted":0}');
 document.getElementById('vStatConverted').textContent=_vStats.converted;
-function _incConv(n){_vStats.converted=(_vStats.converted||0)+(n||1);localStorage.setItem('mgp_vip_stats',JSON.stringify(_vStats));document.getElementById('vStatConverted').textContent=_vStats.converted;}
+function _incConv(n){_vStats.converted=(_vStats.converted||0)+(n||1);try{localStorage.setItem('mgp_vip_stats',JSON.stringify(_vStats));}catch(e){}document.getElementById('vStatConverted').textContent=_vStats.converted;if(window.MGW&&MGW.sync)MGW.sync();}
 
 // Toast
 function vToast(msg){var t=document.getElementById('vipToast');t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2600);}

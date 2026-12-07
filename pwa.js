@@ -1266,3 +1266,12 @@
     });
   };
 })();
+
+
+/* MGP Wrapped loader: makes the tool pages count conversions too (index pages already include it). */
+(function () {
+  if (window.MGW || document.querySelector('script[src*="mg-wrapped.js"]')) return;
+  if (/(admin|maintenance)\.html$/i.test(location.pathname)) return;
+  var s = document.createElement('script'); s.src = 'mg-wrapped.js'; s.async = true;
+  (document.head || document.documentElement).appendChild(s);
+})();
