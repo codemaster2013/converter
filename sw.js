@@ -1,6 +1,8 @@
 /* MediaGrabber Pro – service worker
+   DATA SAFETY: this worker only ever deletes its own 'mgpro-*' FILE caches. User stats, VIP flag and
+   Wrapped data live in localStorage + IndexedDB, which no deploy or version bump touches.
    Bump CACHE_VERSION whenever you change any file, so users get the update. */
-const CACHE_VERSION = 'v43';
+const CACHE_VERSION = 'v44';
 const CORE_CACHE = 'mgpro-core-' + CACHE_VERSION;
 const RUNTIME_CACHE = 'mgpro-runtime-' + CACHE_VERSION;
 const SHARE_CACHE = 'mgpro-share';          // files received through "Share to MG Pro"
@@ -35,7 +37,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(
-        keys.filter((k) => k !== CORE_CACHE && k !== RUNTIME_CACHE && k !== SHARE_CACHE).map((k) => caches.delete(k))
+        keys.filter((k) => k.indexOf('mgpro-') === 0 && k !== CORE_CACHE && k !== RUNTIME_CACHE && k !== SHARE_CACHE).map((k) => caches.delete(k))
       ))
       .then(() => self.clients.claim())
   );
@@ -49,7 +51,7 @@ self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'MG_MAINT_FLIP') {
     event.waitUntil(
       caches.keys()
-        .then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
+        .then((keys) => Promise.all(keys.filter((k) => k.indexOf('mgpro-') === 0 && k !== SHARE_CACHE).map((k) => caches.delete(k))))
         .then(() => self.registration.update())
         .catch(() => {})
     );

@@ -170,7 +170,7 @@
       if (ms >= 80 && mb > 0) s.bestMBps = Math.max(s.bestMBps || 0, +(mb / (ms / 1000)).toFixed(2));
     }
     touch(true); save();
-    var el = D.getElementById('vStatConverted'); if (el && isVipPage()) el.textContent = Math.max(+el.textContent || 0, merge('vip').files);
+    syncVipBox();
   }
   var _ac = HTMLAnchorElement.prototype.click;
   HTMLAnchorElement.prototype.click = function () { try { noteDownload(this); } catch (e) {} return _ac.apply(this, arguments); };
@@ -209,17 +209,32 @@
   function setName(n) { lsSet('mgw_name', n); idbPut('mgw_name', n); }
 
   /* ------------------------------------------------------------ admin switch */
-  var cfg = jparse(lsGet('mgw_cfg'), { enabled: true, closes_at: null, message: '' });
-  function isOpen() { return cfg.enabled !== false && (!cfg.closes_at || NOW() < Date.parse(cfg.closes_at)); }
+  /* Wrapped is hidden until New Year. Stats are still recorded privately from day one.
+     Admin can override: mode 'open' (show now), 'closed' (hide), 'auto' (default = opens on RELEASE). */
+  var RELEASE = new Date(2027, 0, 1, 0, 0, 0).getTime();   // 1 Jan 2027, visitor's local time
+  var cfg = jparse(lsGet('mgw_cfg'), { mode: 'auto', closes_at: null, message: '' });
+  function cfgMode() { return cfg.mode || (cfg.enabled === false ? 'closed' : 'auto'); }
+  function isOpen() {
+    var m = cfgMode();
+    if (m === 'closed') return false;
+    if (cfg.closes_at && NOW() >= Date.parse(cfg.closes_at)) return false;
+    return m === 'open' ? true : NOW() >= RELEASE;
+  }
+  function applyCfg(rows) {
+    var w = (rows && rows[0] && rows[0].config && rows[0].config.wrapped) || {};
+    cfg = { mode: w.mode || (w.enabled === false ? 'closed' : 'auto'), closes_at: w.closes_at || null, message: w.message || '', t: NOW() };
+    lsSet('mgw_cfg', JSON.stringify(cfg)); placeBanner();
+  }
+  /* XMLHttpRequest on purpose: mg-maint-guard.js replaces window.fetch and answers every
+     /rest/v1/site_settings read with a fixed "live" reply, which would hide the admin's Wrapped switch. */
   function fetchCfg() {
     try {
-      fetch(SB_URL + '/rest/v1/site_settings?id=eq.1&select=config', { headers: { apikey: SB_ANON, Authorization: 'Bearer ' + SB_ANON }, credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store' })
-        .then(function (r) { if (!r.ok) throw 0; return r.json(); })
-        .then(function (rows) {
-          var w = (rows && rows[0] && rows[0].config && rows[0].config.wrapped) || {};
-          cfg = { enabled: w.enabled !== false, closes_at: w.closes_at || null, message: w.message || '', t: NOW() };
-          lsSet('mgw_cfg', JSON.stringify(cfg)); placeBanner();
-        }).catch(function () {});
+      var x = new XMLHttpRequest();
+      x.open('GET', SB_URL + '/rest/v1/site_settings?id=eq.1&select=config');
+      x.setRequestHeader('apikey', SB_ANON); x.setRequestHeader('Authorization', 'Bearer ' + SB_ANON);
+      x.timeout = 8000;
+      x.onload = function () { if (x.status >= 200 && x.status < 300) applyCfg(jparse(x.responseText, [])); };
+      x.send();
     } catch (e) {}
   }
 
@@ -565,7 +580,8 @@
   function closedNotice() {
     if (!D.getElementById('mgwStyle')) { var st = D.createElement('style'); st.id = 'mgwStyle'; st.textContent = CSS; D.head.appendChild(st); }
     loadOpts(); root = h('div'); root.id = 'mgwRoot'; stage = h('div', 'mgw-stage'); stage.appendChild(h('div', 'mgw-bg', null, [h('div', 'mgw-blob b1'), h('div', 'mgw-blob b2')]));
-    var sl = h('div', 'mgw-slide'); sl.appendChild(h('div', 'mgw-rings', null, [h('s'), h('s'), logo()])); sl.appendChild(h('h2', 'mgw-h', 'MGP Wrapped is closed')); sl.appendChild(h('p', 'mgw-p', cfg.message || 'This round of Wrapped has ended. Your stats are still safe in this browser.'));
+    var sl = h('div', 'mgw-slide'); sl.appendChild(h('div', 'mgw-rings', null, [h('s'), h('s'), logo()])); var soon = cfgMode() !== 'closed' && NOW() < RELEASE;
+    sl.appendChild(h('h2', 'mgw-h', soon ? 'MGP Wrapped opens 1 January' : 'MGP Wrapped is closed')); sl.appendChild(h('p', 'mgw-p', cfg.message || (soon ? 'Your stats are being saved privately in this browser until then. Only you can see them.' : 'This round of Wrapped has ended. Your stats are still safe in this browser.')));
     var b = h('button', 'mgw-btn', 'Close'); b.onclick = closeStory; sl.appendChild(b); stage.appendChild(sl); stage.appendChild(h('div', 'mgw-prog')); root.appendChild(stage); applyClasses(); D.body.appendChild(root);
     var z = h('div', 'mgw-top'); z.appendChild(logo()); stage.appendChild(z);
   }
@@ -588,7 +604,7 @@
   function ready() {
     hookRTU(); loadStores(); S[curKey()].sessions += (sessionStorage.getItem('mgw_sess') ? 0 : 1);
     try { sessionStorage.setItem('mgw_sess', '1'); } catch (e) {}
-    touch(false); save(true); placeBanner(); setTimeout(placeBanner, 1500); setTimeout(hookRTU, 2000);
+    touch(false); save(true); syncVipBox(); placeBanner(); setTimeout(placeBanner, 1500); setTimeout(hookRTU, 2000);
     fetchCfg();
     if (location.hash === '#wrapped' || /[?&]wrapped=1/.test(location.search)) openStory();
   }
@@ -598,7 +614,7 @@
       MIRROR.forEach(function (k) { var a = lsGet(k), b = o[k], pick = better(k, a, b); if (pick != null && pick !== a) { lsSet(k, pick); changed = true; } });
       if (changed) {
         loadStores();
-        if (W._vStats && typeof W._vStats === 'object') { W._vStats.converted = Math.max(W._vStats.converted || 0, legacyVipFiles()); var el = D.getElementById('vStatConverted'); if (el) el.textContent = W._vStats.converted; }
+        syncVipBox();
       }
       mirrorAll();
     });
@@ -608,6 +624,15 @@
   W.addEventListener('pagehide', function () { save(true); mirrorAll(); });
   D.addEventListener('visibilitychange', function () { if (D.hidden) { save(true); mirrorAll(); } });
 
-  W.MGW = { open: openStory, close: closeStory, sync: function () { mirrorAll(); var el = D.getElementById('vStatConverted'); if (el && isVipPage()) el.textContent = Math.max(+el.textContent || 0, merge('vip').files); }, stats: function (s) { return merge(s || 'all'); } };
+  /* Keeps the VIP stat box (Files Converted) equal to the saved count and writes it back so it survives. */
+  function syncVipBox() {
+    if (!isVipPage()) return;
+    var v = merge('vip').files, el = D.getElementById('vStatConverted'), legacy = legacyVipFiles();
+    var top = Math.max(v, legacy, el ? (+el.textContent || 0) : 0);
+    if (el) el.textContent = top;
+    if (top > legacy) { var o = jparse(lsGet('mgp_vip_stats'), {}); o.converted = top; var str = JSON.stringify(o); lsSet('mgp_vip_stats', str); idbPut('mgp_vip_stats', str); }
+    if (W._vStats && typeof W._vStats === 'object') W._vStats.converted = Math.max(W._vStats.converted || 0, top);
+  }
+  W.MGW = { open: openStory, close: closeStory, sync: function () { syncVipBox(); mirrorAll(); }, stats: function (s) { return merge(s || 'all'); } };
   W.openMGPWrapped = openStory;
 })();

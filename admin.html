@@ -176,6 +176,28 @@ p.lede{margin-top:9px;font-size:.875rem;line-height:1.6;color:var(--fg2)}
       <p class="modes__hint" id="modeHint">Default wording. Used when nothing else is said.</p>
     </div>
 
+
+    <!-- MGP Wrapped: open / close for everyone (admin only; writes site_settings.config.wrapped) -->
+    <div class="modes" id="wrapBox">
+      <p class="modes__label">MGP Wrapped</p>
+      <div class="seg" role="group" aria-label="Wrapped open or closed">
+        <button type="button" class="seg__btn" id="wrapAuto" aria-pressed="true">Auto (1 Jan)</button>
+        <button type="button" class="seg__btn" id="wrapOpen" aria-pressed="false">Open now</button>
+        <button type="button" class="seg__btn" id="wrapClosed" aria-pressed="false">Closed</button>
+      </div>
+      <p class="modes__label" style="margin-top:14px">Close automatically after</p>
+      <select id="wrapAfter" class="seg__btn" style="width:100%;text-align:center" aria-label="Auto-close timer">
+        <option value="0">Never (stay open)</option>
+        <option value="1">1 day</option>
+        <option value="3">3 days</option>
+        <option value="7">7 days</option>
+        <option value="14">14 days</option>
+        <option value="30">30 days</option>
+      </select>
+      <button type="button" class="seg__btn" id="wrapSave" style="width:100%;margin-top:10px" aria-pressed="true">Save Wrapped setting</button>
+      <p class="modes__hint" id="wrapHint">Auto: hidden until 1 Jan 2027. Users’ Wrapped data never reaches you — it stays in their own browser.</p>
+    </div>
+
     <dl class="rows">
       <div class="row"><dt>Switch</dt><dd id="rSwitch">—</dd></div>
       <div class="row"><dt>Wording</dt><dd id="rMode">—</dd></div>
@@ -302,6 +324,7 @@ p.lede{margin-top:9px;font-size:.875rem;line-height:1.6;color:var(--fg2)}
     $('rCache').textContent = 'v39';
 
     renderMode();
+    renderWrap();
   }
 
   /* ---------------- wording mode ---------------- */
@@ -380,6 +403,72 @@ p.lede{margin-top:9px;font-size:.875rem;line-height:1.6;color:var(--fg2)}
         $('modeServerDown').disabled = false;
       });
   }
+
+
+  /* ---------------- MGP Wrapped open / close ---------------- */
+  var wrapMode = 'auto';
+  var WRAP_RELEASE = new Date(2027, 0, 1, 0, 0, 0).getTime();
+  function wrapCfg() { return (state.config && state.config.wrapped) || {}; }
+  function paintWrapBtns() {
+    $('wrapAuto').setAttribute('aria-pressed', String(wrapMode === 'auto'));
+    $('wrapOpen').setAttribute('aria-pressed', String(wrapMode === 'open'));
+    $('wrapClosed').setAttribute('aria-pressed', String(wrapMode === 'closed'));
+  }
+  function renderWrap() {
+    var w = wrapCfg(), closesAt = w.closes_at ? Date.parse(w.closes_at) : 0;
+    wrapMode = w.mode || (w.enabled === false ? 'closed' : 'auto');
+    paintWrapBtns();
+    var live = wrapMode === 'open' || (wrapMode === 'auto' && Date.now() >= WRAP_RELEASE);
+    if (closesAt && Date.now() >= closesAt) { live = false; }
+    var msg;
+    if (wrapMode === 'closed') { msg = 'Wrapped is closed. The banner is hidden for every visitor.'; }
+    else if (!live && closesAt && Date.now() >= closesAt) { msg = 'Wrapped has auto-closed (' + fmt(w.closes_at) + ').'; }
+    else if (!live) { msg = 'Hidden for now — opens automatically on 1 Jan 2027. Stats are already being saved privately on each device.'; }
+    else { msg = closesAt ? 'Wrapped is open — closes ' + fmt(w.closes_at) + '.' : 'Wrapped is open for everyone.'; }
+    $('wrapHint').textContent = msg;
+  }
+  function saveWrap() {
+    if (modeBusy) { return; }
+    modeBusy = true; $('wrapSave').disabled = true;
+    say($('flipMsg'), 'Saving Wrapped setting…', 'warn');
+    var days = parseInt($('wrapAfter').value, 10) || 0;
+    var base = (wrapMode === 'auto') ? Math.max(Date.now(), WRAP_RELEASE) : Date.now();
+    var wrapped = {
+      mode: wrapMode,
+      enabled: wrapMode !== 'closed',
+      closes_at: (wrapMode !== 'closed' && days) ? new Date(base + days * 86400000).toISOString() : null,
+      updated_at: new Date().toISOString()
+    };
+    var nextConfig = Object.assign({}, state.config || {}, { wrapped: wrapped });
+    token()
+      .then(function (t) {
+        return fetch(SB_URL + '/rest/v1/site_settings?id=eq.1', {
+          method: 'PATCH',
+          headers: { apikey: SB_ANON, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json', Prefer: 'return=representation' },
+          body: JSON.stringify({ config: nextConfig, updated_at: new Date().toISOString() }),
+          credentials: 'omit', referrerPolicy: 'no-referrer'
+        });
+      })
+      .then(function (r) {
+        if (r.status === 401 || r.status === 403) { throw new Error('auth'); }
+        if (!r.ok) { throw new Error('write'); }
+        return r.json();
+      })
+      .then(function (rows) {
+        if (!rows || !rows.length) { throw new Error('denied'); }
+        state = rows[0]; render();
+        say($('flipMsg'), '✓ Wrapped setting saved.', 'ok');
+      })
+      .catch(function (e) {
+        say($('flipMsg'), ({ auth: 'Session expired — unlock again.', denied: 'This account is not allowed to change Wrapped.' }[e && e.message]) || 'Could not save. Check your connection and try again.', 'err');
+        if (e && e.message === 'auth') { lock(); }
+      })
+      .then(function () { modeBusy = false; $('wrapSave').disabled = false; });
+  }
+  ['Auto', 'Open', 'Closed'].forEach(function (n) {
+    $('wrap' + n).addEventListener('click', function () { wrapMode = n.toLowerCase(); paintWrapBtns(); });
+  });
+  $('wrapSave').addEventListener('click', saveWrap);
 
   /* ---------------- the one click ---------------- */
   function flip() {

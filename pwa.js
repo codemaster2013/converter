@@ -1275,3 +1275,123 @@
   var s = document.createElement('script'); s.src = 'mg-wrapped.js'; s.async = true;
   (document.head || document.documentElement).appendChild(s);
 })();
+
+
+/* ============================================================================
+   PULL-TO-REFRESH (installed PWA only) — iridescent glass orb, drawn with WebGL.
+   Pull down at the top of any page, release past the threshold to reload.
+   Only touches the page view: never clears localStorage / IndexedDB / saved stats.
+   Test in a normal browser tab with  ?ptr=1  on the URL.
+   ========================================================================== */
+(function () {
+  'use strict';
+var MGOrb = (function () {
+  var VS = 'attribute vec2 a;varying vec2 v;void main(){v=a;gl_Position=vec4(a,0.,1.);}';
+  var FS = [
+  'precision highp float;varying vec2 v;uniform float uT,uA;',
+  'vec3 rb(float x){x=clamp(x,0.,1.)*4.;',
+  ' vec3 c0=vec3(1.,.58,.26),c1=vec3(.96,.8,.55),c2=vec3(.55,.78,.95),c3=vec3(.28,.5,1.),c4=vec3(.55,.42,.92);',
+  ' if(x<1.)return mix(c0,c1,x);if(x<2.)return mix(c1,c2,x-1.);if(x<3.)return mix(c2,c3,x-2.);return mix(c3,c4,x-3.);}',
+  'void main(){',
+  ' vec2 q=v/0.56;float r=length(q);',
+  ' float T=mod(uT,3.)/3.*6.28318;float s=.5-.5*cos(T);',
+  ' float cy=mix(-.78,-.04,s);float R0=mix(1.28,.84,s);float w=mix(.62,.34,s);',
+  ' float d=length(q-vec2(0.,cy));',
+  ' float x=(R0-d)/w;',
+  ' float band=smoothstep(0.,.12,x)*smoothstep(1.05,.55,x);',
+  ' vec3 col=rb(x*.92)*band*(0.8);',
+  /* inner echo arcs */
+  ' for(int i=1;i<3;i++){float fi=float(i);float R=R0*(1.-.3*fi);float xx=(R-d)/(w*.55);',
+  '  float b=smoothstep(0.,.12,xx)*smoothstep(1.,.5,xx)*(.28/fi)*smoothstep(.35,.9,s);col+=rb(xx*.9)*b;}',
+  ' vec3 base=mix(vec3(.17,.19,.25),vec3(.44,.49,.6),smoothstep(.3,-.95,q.y)*.9);base*=mix(.6,1.,smoothstep(1.,.4,r));',
+  ' float inside=smoothstep(1.,.985,r);',
+  ' col=base*.8+col;',
+  /* cusp */
+  ' float cu=mix(-.14,.3,s);float sz=mix(1.,.55,s);',
+  ' float g=exp(-length(vec2(q.x*4.5,(q.y-cu)*3.2))*3.6)*.95;',
+  ' float vl=exp(-abs(abs(q.x)*1.25-(cu-q.y)*.75)*16.)*.7*step(q.y,cu)*exp(-(cu-q.y)*2.2);',
+  ' float sp=exp(-abs(q.x)*55.)*exp(-abs(q.y-cu-.12)*5.)*1.0;',
+  ' vec3 lit=vec3(1.,.95,.9)*(g*1.1+vl*.9*sz+sp);',
+  ' col+=lit;col=1.-exp(-col*1.25);',
+  /* rim + glow */
+  ' vec3 tint=mix(vec3(1.,.62,.3),vec3(.4,.62,1.),smoothstep(-.7,.7,-q.y*.7+q.x*.35));',
+  ' float rim=smoothstep(.78,.99,r)*smoothstep(1.03,.99,r);col+=tint*rim*.5;',
+  ' float glow=exp(-(r-1.)*7.5)*step(1.,r)*.2;',
+  ' float a=clamp(inside*.92+rim*.3,0.,1.);',
+  ' vec3 outc=col*inside+tint*glow;',
+  ' float al=clamp(a+glow*.9,0.,1.)*uA;',
+  ' gl_FragColor=vec4(min(outc*uA,vec3(al)),al);',
+  '}'].join('\n');
+  function make(cv) {
+    var gl = cv.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: true }) || cv.getContext('experimental-webgl');
+    if (!gl) return null;
+    function sh(t, s) { var o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; }
+    var pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr);
+    var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    var l = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0);
+    var uT = gl.getUniformLocation(pr, 'uT'), uA = gl.getUniformLocation(pr, 'uA');
+    return { draw: function (t, a) { gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform1f(uT, t); gl.uniform1f(uA, a); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } };
+  }
+  return { make: make };
+})();
+
+  /* ---- pull-to-refresh behaviour ---- */
+  var mm = function (m) { return window.matchMedia && window.matchMedia('(display-mode: ' + m + ')').matches; };
+  var standalone = mm('standalone') || mm('fullscreen') || mm('minimal-ui') || mm('window-controls-overlay') || window.navigator.standalone === true;
+  var force = /[?&]ptr=1/.test(location.search);
+  if ((!standalone && !force) || /(admin|maintenance)\.html$/i.test(location.pathname)) return;
+  var D = document, SIZE = 170, THRESH = 70, MAXPULL = 150;
+  var st = D.createElement('style');
+  st.textContent = 'html,body{overscroll-behavior-y:contain}#mgPtr{position:fixed;left:50%;top:env(safe-area-inset-top,0px);width:' + SIZE + 'px;height:' + SIZE + 'px;margin-left:-' + SIZE / 2 + 'px;z-index:2147482000;pointer-events:none;opacity:0;will-change:transform,opacity;transform:translateY(-' + SIZE + 'px)}#mgPtr canvas{width:100%;height:100%;display:block}#mgPtr i{position:absolute;inset:32px;border-radius:50%;background:conic-gradient(from 0deg,#ffb36b,#ffe7a8,#8fd0ff,#5b86ff,#ffb36b);animation:mgptrspin 1s linear infinite;-webkit-mask:radial-gradient(circle,transparent 58%,#000 60%);mask:radial-gradient(circle,transparent 58%,#000 60%)}@keyframes mgptrspin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){#mgPtr i{animation-duration:3s}}';
+  D.head.appendChild(st);
+  var box = D.createElement('div'); box.id = 'mgPtr'; box.setAttribute('aria-hidden', 'true');
+  var cv = D.createElement('canvas'), dpr = Math.min(window.devicePixelRatio || 1, 2); cv.width = cv.height = Math.round(SIZE * dpr);
+  var orb = null; try { orb = MGOrb.make(cv); } catch (e) { orb = null; }
+  if (orb) box.appendChild(cv); else box.appendChild(D.createElement('i'));
+  function mount() { if (!box.parentNode) D.body.appendChild(box); }
+  if (D.body) mount(); else D.addEventListener('DOMContentLoaded', mount);
+
+  var sy = 0, sx = 0, pulling = false, armed = false, busy = false, dist = 0, ready = false, t0 = 0, raf = 0;
+  function atTop() { return (window.pageYOffset || D.documentElement.scrollTop || 0) <= 0; }
+  function blocked(t) {
+    if (busy || !atTop()) return true;
+    if (D.body.classList.contains('modal-open') || D.getElementById('mgwRoot')) return true;
+    for (var e = t; e && e !== D.body && e.nodeType === 1; e = e.parentElement) {
+      if (e.hasAttribute && e.hasAttribute('data-no-ptr')) return true;
+      var tg = e.tagName; if (tg === 'CANVAS' || tg === 'TEXTAREA' || tg === 'SELECT' || (tg === 'INPUT' && e.type === 'range')) return true;
+      var cs = getComputedStyle(e);
+      if (cs.position === 'fixed') return true;
+      if ((cs.overflowY === 'auto' || cs.overflowY === 'scroll') && e.scrollHeight > e.clientHeight + 2 && e.scrollTop > 0) return true;
+    }
+    return false;
+  }
+  function show(d, immediate) {
+    var p = Math.min(1, d / THRESH);
+    box.style.transition = immediate ? 'none' : 'transform .28s cubic-bezier(.2,.8,.2,1),opacity .28s';
+    box.style.transform = 'translateY(' + (d + 56 - SIZE / 2) + 'px) scale(' + (0.4 + 0.6 * p).toFixed(3) + ')';
+    box.style.opacity = String(Math.min(1, d / 46));
+    if (orb && !busy) orb.draw(p * 2.1, 1);
+  }
+  function hide() { box.style.transition = 'transform .28s ease-in,opacity .28s'; box.style.transform = 'translateY(-' + SIZE + 'px) scale(.4)'; box.style.opacity = '0'; }
+  function loop(ts) { if (!busy) return; if (orb) orb.draw((ts - t0) / 1000 + 2.1, 1); raf = requestAnimationFrame(loop); }
+  function refresh() {
+    busy = true; t0 = performance.now(); show(THRESH, false); box.style.opacity = '1'; raf = requestAnimationFrame(loop);
+    var go = function () { try { location.reload(); } catch (e) { location.href = location.href; } };
+    var done = false, fin = function () { if (!done) { done = true; setTimeout(go, Math.max(0, 1400 - (performance.now() - t0))); } };
+    try { if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) { navigator.serviceWorker.getRegistration().then(function (r) { return r && r.update(); }).then(fin, fin); setTimeout(fin, 900); } else fin(); } catch (e) { fin(); }
+  }
+  D.addEventListener('touchstart', function (e) {
+    armed = false; pulling = false; if (e.touches.length !== 1 || blocked(e.target)) return;
+    sy = e.touches[0].clientY; sx = e.touches[0].clientX; armed = true; dist = 0; ready = false;
+  }, { passive: true });
+  D.addEventListener('touchmove', function (e) {
+    if (!armed) return; var dy = e.touches[0].clientY - sy, dx = e.touches[0].clientX - sx;
+    if (!pulling) { if (dy < 8) { if (dy < -8 || Math.abs(dx) > 14) armed = false; return; } if (Math.abs(dx) > dy) { armed = false; return; } if (!atTop()) { armed = false; return; } pulling = true; mount(); }
+    if (e.cancelable) e.preventDefault();
+    dist = MAXPULL * (1 - 1 / (dy / (MAXPULL * 1.15) + 1)); show(dist, true);
+    var r = dist >= THRESH; if (r !== ready) { ready = r; try { if (r && navigator.vibrate) navigator.vibrate(10); } catch (x) {} }
+  }, { passive: false });
+  function end() { if (!armed) return; armed = false; if (!pulling) return; pulling = false; if (ready) refresh(); else hide(); }
+  D.addEventListener('touchend', end, { passive: true });
+  D.addEventListener('touchcancel', function () { if (pulling) { pulling = false; armed = false; hide(); } }, { passive: true });
+})();
