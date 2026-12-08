@@ -23,7 +23,7 @@
   function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
   function jparse(s, d) { try { var o = JSON.parse(s); return o == null ? d : o; } catch (e) { return d; } }
 
-  var MIRROR = ['mgp_vip', 'mgp_vip_default', 'mgp_vip_stats', 'pr_user_name', 'mgp_recent_tools', 'mgw_main', 'mgw_vip', 'mgw_name', 'mgw_opts'];
+  var MIRROR = ['mgp_vip', 'mgp_vip_default', 'mgp_vip_stats', 'pr_user_name', 'mgp_recent_tools', 'mgw_main', 'mgw_vip', 'mgw_name', 'mgw_opts', 'mg_dl_mode'];
   var idb = null;
   function idbOpen(cb) {
     try {

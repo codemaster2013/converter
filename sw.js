@@ -2,7 +2,7 @@
    DATA SAFETY: this worker only ever deletes its own 'mgpro-*' FILE caches. User stats, VIP flag and
    Wrapped data live in localStorage + IndexedDB, which no deploy or version bump touches.
    Bump CACHE_VERSION whenever you change any file, so users get the update. */
-const CACHE_VERSION = 'v44';
+const CACHE_VERSION = 'v45';
 const CORE_CACHE = 'mgpro-core-' + CACHE_VERSION;
 const RUNTIME_CACHE = 'mgpro-runtime-' + CACHE_VERSION;
 const SHARE_CACHE = 'mgpro-share';          // files received through "Share to MG Pro"
@@ -11,7 +11,7 @@ const RUNTIME_MAX_ENTRIES = 200;
 // Relative paths so it works at a domain root (Vercel) AND a sub-path (GitHub Pages /converter/)
 const CORE_ASSETS = [
   './', './index.html', './index (2).html', './index (3).html', './index (4).html', './index (5).html',
-  './offline.html', './disclaimer.html', './maintenance.html', './maintenance.config.js', './mg-maint-guard.js', './pwa.js', './mg-maint.js', './mg-libs.js', './mg-deeplink.js', './mg-intro.js', './mg-wrapped.js', './mg-appicon.js', './mg-icons.js', './tools.js', './site.webmanifest',
+  './offline.html', './disclaimer.html', './maintenance.html', './maintenance.config.js', './mg-maint-guard.js', './pwa.js', './mg-maint.js', './mg-libs.js', './mg-deeplink.js', './mg-intro.js', './mg-wrapped.js', './mg-orb.js', './mg-dl.js', './mg-reader.js', './mg-appicon.js', './mg-icons.js', './tools.js', './site.webmanifest',
   './lib-pdf.min.js', './lib-pdf.worker.min.js', './lib-pdf-lib.min.js', './lib-jszip.min.js', './lib-jspdf.umd.min.js', './lib-qrcode.min.js', './lib-docconv.js', './lib-pdfcrypt.js',
   './lib-firebase-app.js', './lib-firebase-database.js',
   './favicon.ico', './favicon-16x16.png', './favicon-32x32.png', './favicon-48x48.png',
