@@ -842,14 +842,15 @@
     ICON('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/><path d="m3 3 18 18"/>'),
     'Photos often hide your GPS location, phone model and time. Check what is inside and remove it before you share.',
     function (card) {
-      var input = el('input', { type: 'file', id: 'exInput', accept: 'image/jpeg,image/png,image/webp', multiple: 'multiple', hidden: 'hidden' });
+      var input = el('input', { type: 'file', id: 'exInput', accept: 'image/jpeg,image/png,image/webp,.heic,.heif,image/heic,image/heif', multiple: 'multiple', hidden: 'hidden' });
       var label = el('label', { 'class': 'upload-area', 'for': 'exInput' }, [el('p', { text: 'Click to upload photos (JPG, PNG, WebP)', style: 'font-weight:600' }), input]);
       var report = el('div', { id: 'exReport' }), btn = el('button', { 'class': 'btn-primary', text: 'Remove data & download', id: 'exBtn' }), results = ResultList(card);
       input.onchange = async function () {
         report.innerHTML = ''; results.clear();
         for (var i = 0; i < input.files.length; i++) {
           var f = input.files[i], badges = [];
-          if (f.type === 'image/jpeg') {
+          if (window.MGHEIC && MGHEIC.wasHeic && MGHEIC.wasHeic(f)) badges.push('Converted from HEIC · location data removed');
+          else if (f.type === 'image/jpeg') {
             var inf = T.parseExif(await readBytes(f));
             if (inf.gps) badges.push('📍 GPS location found'); if (inf.make || inf.model) badges.push('📷 ' + (inf.make + ' ' + inf.model).trim()); if (inf.date) badges.push('🕒 ' + inf.date);
             if (!badges.length) badges.push(inf.hasMeta ? 'Other hidden data' : 'No location data found');

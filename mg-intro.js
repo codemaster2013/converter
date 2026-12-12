@@ -36,7 +36,7 @@
     { id: 'tools', title: 'Pick a tool', text: 'Image, PDF and QR tools in one place. Tap a tool name at the top to jump straight to it.' },
     { id: 'files', title: 'Add your files', text: 'Choose files, drop them in, or paste an image. Everything is processed on your device and nothing is uploaded.' },
     { id: 'save', title: 'Save your result', text: 'Tap Download when it is ready. Your recent files are listed under the lightning button, and the app works offline after the first visit.' },
-    { id: 'vip', title: 'VIP is free for you', text: 'VIP has more tools than the simple version, such as the PDF Reader, Metadata Inspector, Bulk Resizer, Colour Extractor and Base64. It costs nothing.' }
+    { id: 'vip', title: 'VIP is free for you', text: 'VIP has more tools than the simple version, such as the All-in-One PDF Reader, Metadata Inspector, Bulk Resizer, Colour Extractor and Base64. It costs nothing.' }
   ];
   var LAST = SLIDES.length - 1;
 

@@ -169,7 +169,7 @@
     {
       "@type": "ListItem",
       "position": 5,
-      "name": "PDF Reader",
+      "name": "All-in-One PDF Reader",
       "description": "Read and annotate PDFs.",
       "url": "https://codemaster2013.github.io/converter/?tool=pdf-reader#pdf-reader"
     },
@@ -2539,7 +2539,7 @@ html, body { overflow-x: hidden; }
     .theme-cards { gap: 6px; }
     .theme-card { padding: 8px 6px; font-size: 11.5px; gap: 5px; }
 
-    /* ── PDF Reader ── */
+    /* ── All-in-One PDF Reader ── */
     .pr-glass-panel { height: 94vh; border-radius: 18px; }
     .pr-header { padding: 12px 14px; }
     .pr-header-title { font-size: 14px; }
@@ -2600,6 +2600,7 @@ html, body { overflow-x: hidden; }
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script src="pwa.js"></script>
 <script src="mg-wrapped.js"></script>
+<script src="mg-heic.js"></script>
 <script src="mg-dl.js"></script>
 <script src="mg-reader.js"></script>
 <script src="mg-libs.js"></script>
@@ -2849,7 +2850,7 @@ if(update !== updatesArray[updatesArray.length - 1]){
         <button class="pr-close" onclick="closePRAuth()">✕</button>
         <div style="text-align:center; margin-bottom:24px;">
             <div style="font-size:48px; margin-bottom:12px;"><svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div>
-            <h2 style="text-align:center;">PDF Reader</h2>
+            <h2 style="text-align:center;">All-in-One PDF Reader</h2>
             <p class="pr-sub" style="text-align:center;">Your personal reading space</p>
         </div>
         <div id="prMsg" class="pr-msg"></div>
@@ -2857,7 +2858,7 @@ if(update !== updatesArray[updatesArray.length - 1]){
             <span class="pr-label">What's your name?</span>
             <input class="pr-input" id="prNameInput" type="text" placeholder="Enter your name to get started" autocomplete="off" onkeydown="if(event.key==='Enter') doEnterName()">
             <button class="pr-btn" onclick="doEnterName()" style="margin-top:14px;">
-                <svg class="btn-ico" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 3v4"/><path d="M21 5h-4"/></svg><span>Enter PDF Reader</span>
+                <svg class="btn-ico" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 3v4"/><path d="M21 5h-4"/></svg><span>Enter All-in-One PDF Reader</span>
             </button>
         </div>
     </div>
@@ -2867,7 +2868,7 @@ if(update !== updatesArray[updatesArray.length - 1]){
 <div id="pdfReaderView">
   <div class="pr-glass-panel">
     <div class="pr-header">
-        <span class="pr-header-title" style="display:inline-flex;align-items:center;gap:7px;"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> PDF Reader</span>
+        <span class="pr-header-title" style="display:inline-flex;align-items:center;gap:7px;"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> All-in-One PDF Reader</span>
         <div class="pr-header-user">
             <span><svg class="btn-ico" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><span id="prUserName">Reader</span>
         </div>
@@ -2879,8 +2880,8 @@ if(update !== updatesArray[updatesArray.length - 1]){
                 <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                 Close PDF
             </button>
-            <button class="pr-icon-btn danger" onclick="doLogout()" title="Leave PDF Reader"><svg class="btn-ico" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>Logout</span></button>
-            <button class="pr-icon-btn" onclick="closePDFReader()" style="border-color:rgba(255,255,255,0.1);background:rgba(255,255,255,0.05);color:#9ca3af;" title="Close PDF Reader">✕ Close Reader</button>
+            <button class="pr-icon-btn danger" onclick="doLogout()" title="Leave All-in-One PDF Reader"><svg class="btn-ico" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>Logout</span></button>
+            <button class="pr-icon-btn" onclick="closePDFReader()" style="border-color:rgba(255,255,255,0.1);background:rgba(255,255,255,0.05);color:#9ca3af;" title="Close All-in-One PDF Reader">✕ Close Reader</button>
         </div>
     </div>
 
@@ -2953,7 +2954,7 @@ if(update !== updatesArray[updatesArray.length - 1]){
         <a href="#pdf"><svg class="nav-ico" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg><span>PDF Tool</span></a>
         <a href="#ocr"><svg class="nav-ico" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg><span>Smart OCR</span></a>
         <a href="#unlocker"><svg class="nav-ico" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg><span>PDF Unlocker</span></a>
-        <a href="#" class="nav-reader" onclick="openPDFReaderGate(); return false;"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span>PDF Reader</span></a>
+        <a href="#" class="nav-reader" onclick="openPDFReaderGate(); return false;"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span>All-in-One PDF Reader</span></a>
         <a href="https://mgpblog.vercel.app/" target="_blank" rel="noopener"><svg class="nav-ico" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>Blog</span></a>
     </div>
 
@@ -3247,7 +3248,6 @@ if(update !== updatesArray[updatesArray.length - 1]){
             <option value="image/gif">GIF</option>
             <option value="image/tiff">TIFF</option>
             <option value="image/avif">AVIF</option>
-            <option value="image/heif">HEIF (iPhone)</option>
             <option value="image/svg+xml">SVG</option>
             <option value="image/vnd.adobe.photoshop">PSD</option>
         </select>
@@ -3667,7 +3667,7 @@ async function convertImage() {
 
     if (uploaded.name.toLowerCase().endsWith(".heic") || uploaded.name.toLowerCase().endsWith(".heif")) {
         try {
-            const blob = await heic2any({ blob: uploaded, toType: "image/jpeg", quality: 0.9 });
+            const blob = window.MGHEIC ? await MGHEIC.toJpeg(uploaded) : await heic2any({ blob: uploaded, toType: "image/jpeg", quality: 0.9 });
             fileToProcess = Array.isArray(blob) ? blob[0] : blob; 
         } catch (e) {
             console.error(e);
@@ -3937,14 +3937,14 @@ async function convertHeicToJpgTool() {
             if (total > 1) done.update('Converting ' + (i + 1) + ' of ' + total + '...');
             let blob;
             try {
-                blob = await heic2any({ blob: file, toType: 'image/jpeg', quality: 0.9 });
+                blob = window.MGHEIC ? await MGHEIC.toJpeg(file) : await heic2any({ blob: file, toType: 'image/jpeg', quality: 0.9 });
             } catch (e) {
                 mgAlert('Could not convert "' + file.name + '". The file may be damaged or is not a real HEIC/HEIF photo.', { title: 'Conversion failed', icon: 'error' });
                 done();
                 return;
             }
             const outBlob = Array.isArray(blob) ? blob[0] : blob;
-            const name = file.name.replace(/\.(heic|heif)$/i, '') + '.jpg';
+            const name = file.name.replace(/\.[^.\/\\]+$/, '') + '.jpg';
             if (total === 1) { single = outBlob; singleName = name; } else zip.file(name, outBlob);
         }
         if (single) _downloadBlob(single, singleName);
@@ -4058,25 +4058,18 @@ async function processOCR() {
                 extractedText += `--- Page ${i} ---\n${res.data.text}\n\n`;
             }
         } else {
-            const img = await new Promise(resolve => {
-                const reader = new FileReader();
-                reader.onload = (e) => {
-                    const i = new Image();
-                    i.onload = () => resolve(i);
-                    i.src = e.target.result;
-                };
-                reader.readAsDataURL(file);
-            });
-
-            const canvas = document.createElement("canvas");
-            canvas.width = img.width; canvas.height = img.height;
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0);
+            // decode safely (HEIC / mislabelled / huge photos), shrink to a size the phone can OCR
+            const canvas = await MGHEIC.toCanvas(file, 3000);
 
             if (!checkPrivacy(canvas, status)) { done(); return; }
 
             done.update("Reading text...");
-            const res = await Tesseract.recognize(canvas.toDataURL(), 'eng+hin');
+            const ocrCanvas = document.createElement("canvas");
+            ocrCanvas.width = canvas.width; ocrCanvas.height = canvas.height;
+            const oCtx = ocrCanvas.getContext("2d");
+            oCtx.filter = 'contrast(1.4) grayscale(1)';
+            oCtx.drawImage(canvas, 0, 0);
+            const res = await Tesseract.recognize(ocrCanvas, 'eng+hin');
             extractedText = res.data.text;
         }
 
@@ -4094,7 +4087,7 @@ async function processOCR() {
             status.innerHTML = '❌ <strong>Security Protocol:</strong> This PDF is encrypted. Please utilize our <a href="#unlocker" style="color:var(--purple-neon); text-decoration:underline;">Security Unlocker</a> utility to remove restrictions before extraction.';
         } else {
             status.style.color = "#ef4444";
-            status.innerText = "Could not read this file. Please try a clearer image or a different file.";
+            status.innerText = (e && e.mgUser && e.message) ? e.message : "Could not read this file. Please try a clearer image or a different file.";
         }
         console.error(e);
         done();
@@ -4105,11 +4098,13 @@ async function processOCR() {
 function renderLangStats(text) {
     const bar = document.getElementById("statBar");
     const labels = document.getElementById("statLabels");
+    const box = document.getElementById("langStats");
+    if (!box || !bar || !labels) return;   // stats strip is optional: never let it break OCR
     if (!text || text.trim().length === 0) {
-        document.getElementById("langStats").style.display = "none";
+        box.style.display = "none";
         return;
     }
-    document.getElementById("langStats").style.display = "block";
+    box.style.display = "block";
     bar.innerHTML = '';
     const seg = document.createElement("div");
     seg.className = "stat-segment";
@@ -4404,7 +4399,6 @@ function renderConvList() {
                 <option value="image/gif" ${file.targetFormat === "image/gif" ? "selected" : ""}>GIF</option>
                 <option value="image/tiff" ${file.targetFormat === "image/tiff" ? "selected" : ""}>TIFF</option>
                 <option value="image/avif" ${file.targetFormat === "image/avif" ? "selected" : ""}>AVIF</option>
-                <option value="image/heif" ${file.targetFormat === "image/heif" ? "selected" : ""}>HEIF</option>
                 <option value="image/svg+xml" ${file.targetFormat === "image/svg+xml" ? "selected" : ""}>SVG</option>
                 <option value="image/vnd.adobe.photoshop" ${file.targetFormat === "image/vnd.adobe.photoshop" ? "selected" : ""}>PSD</option>
             </select>

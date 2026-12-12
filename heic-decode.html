@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="robots" content="noindex">
+<!-- Private helper page: turns a HEIC/HEIF photo into JPG inside the visitor's browser. Nothing is uploaded.
+     It has its own tiny security policy because the HEIC decoder needs 'unsafe-eval'; the main pages keep their strict policy.
+     This page loads no external resources and can talk to nothing (connect-src 'none'). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; img-src blob: data:; connect-src blob:; worker-src blob:">
+<title>HEIC decoder</title></head>
+<body>
+<script src="lib-heic2any.min.js"></script>
+<script>
+(function () {
+  addEventListener('message', async function (e) {
+    var d = e.data;
+    if (e.origin !== location.origin || !d || d.type !== 'mg-heic') return;
+    try {
+      var out = await heic2any({ blob: new Blob([d.buf], { type: 'image/heic' }), toType: 'image/jpeg', quality: d.q || 0.92 });
+      if (Array.isArray(out)) out = out[0];
+      var ab = await out.arrayBuffer();
+      parent.postMessage({ type: 'mg-heic-done', id: d.id, buf: ab }, location.origin, [ab]);
+    } catch (err) {
+      parent.postMessage({ type: 'mg-heic-done', id: d.id, error: String((err && err.message) || err) }, location.origin);
+    }
+  });
+  parent.postMessage({ type: 'mg-heic-ready' }, location.origin);
+})();
+</script>
+</body></html>

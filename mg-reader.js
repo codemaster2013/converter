@@ -10,10 +10,10 @@
   if (W.MGReader) return;
 
   var BLOCK = /^(html?|xhtml|shtml|css|scss|sass|less|js|mjs|cjs|jsx|ts|tsx|py|pyw|java|class|jar|c|h|cc|cpp|cxx|hpp|cs|php|rb|go|rs|swift|kt|kts|dart|lua|pl|r|sh|bash|zsh|bat|cmd|ps1|vb|vbs|sql|json|xml|yml|yaml|toml|ini|cfg|conf|svg|exe|dll|apk|msi|bin|dmg|iso)$/i;
-  var IMG = /^(jpg|jpeg|png|webp|gif|bmp|avif)$/i;
+  var IMG = /^(jpg|jpeg|png|webp|gif|bmp|avif|heic|heif)$/i;
   var TXT = /^(txt|text|md|log)$/i;
   var LEGACY = /^(doc|xls|ppt|pps|rtf|odt|ods|odp|numbers|pages|key|xlsb)$/i;
-  var ACCEPT = '.pdf,.docx,.xlsx,.xlsm,.csv,.tsv,.pptx,.txt,.md,.log,.jpg,.jpeg,.png,.webp,.gif,.bmp,.avif,.doc,.xls,.ppt,application/pdf,image/*';
+  var ACCEPT = '.pdf,.docx,.xlsx,.xlsm,.csv,.tsv,.pptx,.txt,.md,.log,.jpg,.jpeg,.png,.webp,.gif,.bmp,.avif,.heic,.heif,.doc,.xls,.ppt,application/pdf,image/*';
 
   function ext(n) { var m = /\.([a-z0-9]+)$/i.exec(n || ''); return m ? m[1].toLowerCase() : ''; }
   function base(n) { return String(n || 'file'); }
@@ -166,7 +166,7 @@
     return new File([blob], name, { type: 'application/pdf' });
   }
 
-  var BADMSG = function (n) { return '\u201C' + n + '\u201D is not a valid format. PDF Reader opens PDF, Word, Excel, PowerPoint, image and plain-text files \u2014 not HTML or programming-language files.'; };
+  var BADMSG = function (n) { return '\u201C' + n + '\u201D is not a valid format. PDF Reader opens PDF, Word, Excel, PowerPoint, image (including HEIC / HEIF) and plain-text files \u2014 not HTML or programming-language files.'; };
 
   async function handle(input, orig) {
     var f = input.files && input.files[0]; if (!f) return;

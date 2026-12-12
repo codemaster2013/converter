@@ -1272,6 +1272,7 @@
 (function () {
   if (/(admin|maintenance)\.html$/i.test(location.pathname)) return;
   var chain = [];
+  if (!window.MGHEIC && !document.querySelector('script[src*="mg-heic.js"]')) chain.push('mg-heic.js');
   if (!window.MGW && !document.querySelector('script[src*="mg-wrapped.js"]')) chain.push('mg-wrapped.js');
   if (!window.MGDL && !document.querySelector('script[src*="mg-dl.js"]')) chain.push('mg-dl.js');
   if (!window.MGReader && !document.querySelector('script[src*="mg-reader.js"]') && document.getElementById('prFileInput')) chain.push('mg-reader.js');
