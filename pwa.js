@@ -1305,7 +1305,7 @@
     (D.head || D.documentElement).appendChild(s);
   }
   var st = D.createElement('style');
-  st.textContent = 'html,body{overscroll-behavior-y:contain}#mgPtr{position:fixed;left:50%;top:env(safe-area-inset-top,0px);width:' + SIZE + 'px;height:' + SIZE + 'px;margin-left:-' + SIZE / 2 + 'px;z-index:2147482000;pointer-events:none;opacity:0;will-change:transform,opacity;transform:translateY(-' + SIZE + 'px)}#mgPtr canvas{width:100%;height:100%;display:block}#mgPtr i{position:absolute;inset:44px;border-radius:50%;background:conic-gradient(from 0deg,#c4b5fd,#7c3aed,#a78bfa,#c4b5fd);animation:mgptrspin 1s linear infinite;-webkit-mask:radial-gradient(circle,transparent 58%,#000 60%);mask:radial-gradient(circle,transparent 58%,#000 60%)}@keyframes mgptrspin{to{transform:rotate(360deg)}}';
+  st.textContent = 'html{overscroll-behavior-y:contain}#mgPtr{position:fixed;left:50%;top:env(safe-area-inset-top,0px);width:' + SIZE + 'px;height:' + SIZE + 'px;margin-left:-' + SIZE / 2 + 'px;z-index:2147482000;pointer-events:none;opacity:0;will-change:transform,opacity;transform:translateY(-' + SIZE + 'px)}#mgPtr canvas{width:100%;height:100%;display:block}#mgPtr i{position:absolute;inset:44px;border-radius:50%;background:conic-gradient(from 0deg,#c4b5fd,#7c3aed,#a78bfa,#c4b5fd);animation:mgptrspin 1s linear infinite;-webkit-mask:radial-gradient(circle,transparent 58%,#000 60%);mask:radial-gradient(circle,transparent 58%,#000 60%)}@keyframes mgptrspin{to{transform:rotate(360deg)}}';
   D.head.appendChild(st);
   var box = D.createElement('div'); box.id = 'mgPtr'; box.setAttribute('aria-hidden', 'true');
   var cv = D.createElement('canvas'), dpr = Math.min(window.devicePixelRatio || 1, 2); cv.width = cv.height = Math.round(SIZE * dpr);
