@@ -47,8 +47,21 @@
     addLink('icon', p.icon, { type: 'image/png', sizes: '32x32' }); addLink('apple-touch-icon', p.apple, { sizes: '180x180' });
     if (originals.manifestEl) originals.manifestEl.setAttribute('href', p.manifest);
   }
-  function choose(id) { if (!valid(id)) return; put(id); apply(id); root.__mgAppIconId = id; }
+  /* the service worker cannot read localStorage, so keep a copy in IndexedDB for notifications */
+  function share(id) {
+    try {
+      var rq = root.indexedDB.open('mgp-prefs', 1);
+      rq.onupgradeneeded = function () { rq.result.createObjectStore('kv'); };
+      rq.onsuccess = function () {
+        var db = rq.result, tx = db.transaction('kv', 'readwrite');
+        tx.objectStore('kv').put(id, 'appicon');
+        tx.oncomplete = tx.onabort = function () { db.close(); };
+      };
+    } catch (e) {}
+  }
+  function choose(id) { if (!valid(id)) return; put(id); share(id); apply(id); root.__mgAppIconId = id; }
   function current() { var s = get(); return valid(s) ? s : 'classic'; }
+  share(current());
 
   /* ---------------- the picker ---------------- */
   var CSS = '#mgap,#mgap *{-webkit-touch-callout:none}#mgap{position:fixed;inset:0;z-index:2147482000;background:rgba(5,7,15,.82);display:flex;align-items:flex-end;justify-content:center;font-family:Poppins,Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#f3f0ff}' +

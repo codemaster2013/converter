@@ -59,17 +59,35 @@ self.addEventListener('message', (event) => {
 });
 
 // Owner updates sent from the private admin page (Settings -> Send updates must be ON for the user to get these).
+// The app icon the user picked (saved by mg-appicon.js). Falls back to Classic.
+function chosenIcon() {
+  return new Promise((resolve) => {
+    const done = (id) => resolve('appicon-' + (/^[a-z]+$/.test(id || '') ? id : 'classic') + '-icon-192.png');
+    try {
+      const rq = indexedDB.open('mgp-prefs', 1);
+      rq.onupgradeneeded = () => rq.result.createObjectStore('kv');
+      rq.onerror = () => done();
+      rq.onsuccess = () => {
+        const db = rq.result;
+        const get = db.transaction('kv').objectStore('kv').get('appicon');
+        get.onsuccess = () => { db.close(); done(get.result); };
+        get.onerror = () => { db.close(); done(); };
+      };
+    } catch (e) { done(); }
+  });
+}
+
 self.addEventListener('push', (event) => {
   let d = {};
   try { d = event.data ? event.data.json() : {}; } catch (e) { d = { body: event.data ? event.data.text() : '' }; }
   const title = String(d.title || 'MediaGrabber Pro').slice(0, 80);
-  event.waitUntil(self.registration.showNotification(title, {
+  event.waitUntil(chosenIcon().then((icon) => self.registration.showNotification(title, {
     body: String(d.body || '').slice(0, 240),
-    icon: 'android-chrome-192x192.png',
-    badge: 'android-chrome-192x192.png',
+    icon: icon,
+    badge: 'badge-96.png',
     tag: String(d.tag || 'mgp-update'),
     data: { url: String(d.url || '') }
-  }));
+  })));
 });
 
 // Tap on a notification -> open the page it points to (same site only) or just focus the app
