@@ -2,7 +2,7 @@
    DATA SAFETY: this worker only ever deletes its own 'mgpro-*' FILE caches. User stats, VIP flag and
    Wrapped data live in localStorage + IndexedDB, which no deploy or version bump touches.
    Bump CACHE_VERSION whenever you change any file, so users get the update. */
-const CACHE_VERSION = 'v47';
+const CACHE_VERSION = 'v48';
 const CORE_CACHE = 'mgpro-core-' + CACHE_VERSION;
 const RUNTIME_CACHE = 'mgpro-runtime-' + CACHE_VERSION;
 const SHARE_CACHE = 'mgpro-share';          // files received through "Share to MG Pro"
@@ -11,7 +11,7 @@ const RUNTIME_MAX_ENTRIES = 200;
 // Relative paths so it works at a domain root (Vercel) AND a sub-path (GitHub Pages /converter/)
 const CORE_ASSETS = [
   './', './index.html', './index (2).html', './index (3).html', './index (4).html', './index (5).html',
-  './offline.html', './disclaimer.html', './maintenance.html', './maintenance.config.js', './mg-maint-guard.js', './pwa.js', './mg-maint.js', './mg-libs.js', './mg-deeplink.js', './mg-intro.js', './mg-wrapped.js', './mg-orb.js', './mg-heic.js', './heic-decode.html', './mg-dl.js', './mg-reader.js', './mg-appicon.js', './mg-icons.js', './tools.js', './site.webmanifest',
+  './offline.html', './disclaimer.html', './maintenance.html', './maintenance.config.js', './mg-maint-guard.js', './pwa.js', './mg-maint.js', './mg-libs.js', './mg-deeplink.js', './mg-intro.js', './mg-wrapped.js', './mg-orb.js', './mg-heic.js', './mg-push.js', './heic-decode.html', './mg-dl.js', './mg-reader.js', './mg-appicon.js', './mg-icons.js', './tools.js', './site.webmanifest',
   './lib-pdf.min.js', './lib-pdf.worker.min.js', './lib-pdf-lib.min.js', './lib-jszip.min.js', './lib-jspdf.umd.min.js', './lib-qrcode.min.js', './lib-docconv.js', './lib-pdfcrypt.js',
   './lib-firebase-app.js', './lib-firebase-database.js',
   './favicon.ico', './favicon-16x16.png', './favicon-32x32.png', './favicon-48x48.png',
@@ -58,13 +58,34 @@ self.addEventListener('message', (event) => {
   }
 });
 
-// Tap on a "your file is ready" notification -> focus the app
+// Owner updates sent from the private admin page (Settings -> Send updates must be ON for the user to get these).
+self.addEventListener('push', (event) => {
+  let d = {};
+  try { d = event.data ? event.data.json() : {}; } catch (e) { d = { body: event.data ? event.data.text() : '' }; }
+  const title = String(d.title || 'MediaGrabber Pro').slice(0, 80);
+  event.waitUntil(self.registration.showNotification(title, {
+    body: String(d.body || '').slice(0, 240),
+    icon: 'android-chrome-192x192.png',
+    badge: 'android-chrome-192x192.png',
+    tag: String(d.tag || 'mgp-update'),
+    data: { url: String(d.url || '') }
+  }));
+});
+
+// Tap on a notification -> open the page it points to (same site only) or just focus the app
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
+  let target = self.registration.scope;
+  try {
+    const u = new URL((event.notification.data && event.notification.data.url) || '', self.registration.scope);
+    if (u.origin === self.location.origin) target = u.href;
+  } catch (e) {}
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
-      for (const c of list) if ('focus' in c) return c.focus();
-      return self.clients.openWindow(self.registration.scope);
+      for (const c of list) {
+        if ('focus' in c) { if (target !== self.registration.scope && 'navigate' in c) { try { c.navigate(target); } catch (e) {} } return c.focus(); }
+      }
+      return self.clients.openWindow(target);
     })
   );
 });
