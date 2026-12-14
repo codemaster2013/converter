@@ -6,8 +6,8 @@
 (function () {
   'use strict';
   var C = {
-    url: 'https://vbawjzscjjakqlomqqpr.supabase.co',
-    anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZiYXdqenNjampha3Fsb21xcXByIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM0MTM3MDAsImV4cCI6MjEwODk4OTcwMH0.I869HC183sDYPcSZQZmMeFcGkOSb0hz54zWCLGAu0Co'
+    url: 'https://ummgetbzrudpmtvycysl.supabase.co',
+    anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVtbWdldGJ6cnVkcG10dnljeXNsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyMTkzMzYsImV4cCI6MjExMjc5NTMzNn0.iDcsOwu0s0Ky9s3Zqn0zue6suEW0o3GDLW9ATNpW_uQ'
   };
   var CACHE_KEY = 'mg_maint', CFG_KEY = 'mg_maint_cfg', ID = 'mg-maint-overlay', POLL_MS = 30000;
 

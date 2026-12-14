@@ -13,8 +13,8 @@
   if (window.MGW) return;
   if (/(admin|maintenance)\.html$/i.test(location.pathname)) return;
 
-  var SB_URL = 'https://vbawjzscjjakqlomqqpr.supabase.co';
-  var SB_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZiYXdqenNjampha3Fsb21xcXByIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM0MTM3MDAsImV4cCI6MjEwODk4OTcwMH0.I869HC183sDYPcSZQZmMeFcGkOSb0hz54zWCLGAu0Co';
+  var SB_URL = 'https://ummgetbzrudpmtvycysl.supabase.co';
+  var SB_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVtbWdldGJ6cnVkcG10dnljeXNsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyMTkzMzYsImV4cCI6MjExMjc5NTMzNn0.iDcsOwu0s0Ky9s3Zqn0zue6suEW0o3GDLW9ATNpW_uQ';
   var D = document, W = window, NOW = Date.now;
 
   /* ------------------------------------------------------------ storage */
