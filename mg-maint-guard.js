@@ -65,7 +65,7 @@
 
      To deliberately declare an incident again, set this to false AND turn the
      Supabase switch on (or set FORCE_ON above). */
-  var LIVE_OVERRIDE = true;
+  var LIVE_OVERRIDE = false;
 
   /* Never guard the maintenance page itself (it has its own self-heal) and never
      guard the admin console. This is what stops the refresh loop. */

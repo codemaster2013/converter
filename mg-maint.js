@@ -24,7 +24,7 @@
 
      To deliberately declare an incident again: set this to false AND turn the
      Supabase switch on (or set FORCE_ON = true in mg-maint-guard.js). */
-  var LIVE_OVERRIDE = true;
+  var LIVE_OVERRIDE = false;
   /* ---- screen renderer (shared look: validates every setting, so a bad value can never break the page) ---- */
   var MGV = (function () {
     var FONTS = {

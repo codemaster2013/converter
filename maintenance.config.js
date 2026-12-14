@@ -44,7 +44,7 @@ window.MAINTENANCE_OVERRIDE = {
 
      To deliberately declare an incident again: set this to false AND set
      FORCE_ON = true in mg-maint-guard.js (or turn the Supabase switch on). */
-  live_override: true,
+  live_override: false,
 
   /* Which wording to show. 'maintenance' (default) | 'server_down' */
   mode: 'maintenance',

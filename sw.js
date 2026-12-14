@@ -2,7 +2,7 @@
    DATA SAFETY: this worker only ever deletes its own 'mgpro-*' FILE caches. User stats, VIP flag and
    Wrapped data live in localStorage + IndexedDB, which no deploy or version bump touches.
    Bump CACHE_VERSION whenever you change any file, so users get the update. */
-const CACHE_VERSION = 'v49';
+const CACHE_VERSION = 'v50';
 const CORE_CACHE = 'mgpro-core-' + CACHE_VERSION;
 const RUNTIME_CACHE = 'mgpro-runtime-' + CACHE_VERSION;
 const SHARE_CACHE = 'mgpro-share';          // files received through "Share to MG Pro"
