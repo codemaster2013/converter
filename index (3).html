@@ -3873,8 +3873,7 @@ function confirmBetaWelcome(){
   _initBetaToggle();
   var ov = document.getElementById('betaWelcomeOverlay');
   if(ov) ov.style.display = 'none';
-  vToast('🧪 Beta enabled — redirecting...');
-  setTimeout(function(){ window.location.href='index (4).html'; }, 900);
+  vToast('🧪 Beta enabled — new features are on.');
 }
 
 function shareWebsite() {
@@ -6856,6 +6855,7 @@ function smcForever() {
 <style>.vip-card{scroll-margin-top:90px}.vip-card:target{outline:2px solid rgba(255,215,0,.85);outline-offset:4px}</style>
 <script>window.addEventListener('load',function(){var h=location.hash.slice(1);if(!h)return;setTimeout(function(){var e=document.getElementById(h);if(e)e.scrollIntoView({behavior:'smooth',block:'start'});},600);});</script>
 <script src="mg-deeplink.js"></script>
+<script src="mg-vip-beta.js"></script>
 <script>
 /* ============================================================
    SCROLL-LOCK WATCHDOG
