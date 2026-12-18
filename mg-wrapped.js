@@ -43,6 +43,12 @@
       rq.onerror = function () { cb(out); };
     } catch (e) { cb(out); }
   }
+  /* Removes a setting from BOTH localStorage and the IndexedDB copy, so it is not brought back on the next page load. */
+  function forget(k) {
+    lsDel(k);
+    function del() { if (idb) { try { idb.transaction('kv', 'readwrite').objectStore('kv').delete(k); } catch (e) {} } }
+    if (idb) { del(); } else { idbOpen(del); }
+  }
   function mirrorAll() { MIRROR.forEach(function (k) { var v = lsGet(k); if (v != null) idbPut(k, v); }); }
 
   /* pick the healthier copy when localStorage and the IndexedDB mirror disagree */
@@ -633,6 +639,6 @@
     if (top > legacy) { var o = jparse(lsGet('mgp_vip_stats'), {}); o.converted = top; var str = JSON.stringify(o); lsSet('mgp_vip_stats', str); idbPut('mgp_vip_stats', str); }
     if (W._vStats && typeof W._vStats === 'object') W._vStats.converted = Math.max(W._vStats.converted || 0, top);
   }
-  W.MGW = { open: openStory, close: closeStory, sync: function () { syncVipBox(); mirrorAll(); }, stats: function (s) { return merge(s || 'all'); } };
+  W.MGW = { forget: forget, open: openStory, close: closeStory, sync: function () { syncVipBox(); mirrorAll(); }, stats: function (s) { return merge(s || 'all'); } };
   W.openMGPWrapped = openStory;
 })();

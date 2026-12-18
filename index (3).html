@@ -6705,8 +6705,17 @@ function smcOnce() {
 }
 
 function smcForever() {
-  // Clear default — main site will open next time
+  // Clear default — main site will open next time.
+  // Also remove the IndexedDB backup copy, otherwise it is restored on the next page load and VIP comes back.
   localStorage.removeItem('mgp_vip_default');
+  try {
+    if (window.MGW && MGW.forget) { MGW.forget('mgp_vip_default'); }
+    else {
+      var rq = indexedDB.open('mgw-cache', 1);
+      rq.onupgradeneeded = function () { rq.result.createObjectStore('kv'); };
+      rq.onsuccess = function () { try { rq.result.transaction('kv', 'readwrite').objectStore('kv').delete('mgp_vip_default'); } catch (e) {} };
+    }
+  } catch (e) {}
   // Also restore the nav Back to App button
   var backBtn = document.querySelector('.vip-back-btn');
   if (backBtn) backBtn.style.display = '';
