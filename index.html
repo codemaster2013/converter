@@ -3478,8 +3478,10 @@ function closeSettingsOutside(e) {
 
 function setTheme(mode) {
     const logoImg = document.getElementById('logoImg');
-    const darkLogo = "dark%20mode.png";
-    const lightLogo = "light%20mode.png";
+    /* Christmas logo (gold star with a Santa hat) from 1 Dec to 5 Jan */
+    const _d = new Date(), xmas = _d.getMonth() === 11 || (_d.getMonth() === 0 && _d.getDate() <= 5);
+    const darkLogo = xmas ? "logo-christmas-dark.png" : "dark%20mode.png";
+    const lightLogo = xmas ? "logo-christmas-light.png" : "light%20mode.png";
     document.body.classList.remove('light-mode', 'black-mode');
     if (mode === 'light') {
         document.body.classList.add('light-mode');
@@ -3501,6 +3503,10 @@ function updateThemeCards() {
 (function() {
     const saved = localStorage.getItem('mgp_theme');
     if (saved === 'light') { document.body.classList.add('light-mode'); }
+    try {   /* Christmas logo on page load (1 Dec - 5 Jan) */
+        const d = new Date(), xm = d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 5), li = document.getElementById('logoImg');
+        if (xm && li) li.src = saved === 'light' ? 'logo-christmas-light.png' : 'logo-christmas-dark.png';
+    } catch (e) {}
     if (typeof updateThemeCards === 'function') updateThemeCards();
 })();
 
