@@ -5215,7 +5215,9 @@ function resumeReading(i) { if (window._resumeReading) window._resumeReading(i);
                 container.appendChild(wrapper);
 
                 prPDFDoc.getPage(pageNum).then(function(page) {
-                    var viewport = page.getViewport({ scale: prScale });
+                    var fit = 1;
+                    try { if (window.innerWidth <= 768) { var area = document.getElementById('prCanvasArea'), w1 = page.getViewport({ scale: 1 }).width; fit = Math.min(1.6, Math.max(0.3, ((area ? area.clientWidth : window.innerWidth) - 16) / w1)); canvas.style.maxWidth = 'none'; } } catch (e) {}
+                    var viewport = page.getViewport({ scale: prScale * fit });
                     canvas.height = viewport.height;
                     canvas.width = viewport.width;
                     return page.render({ canvasContext: canvas.getContext('2d'), viewport: viewport }).promise;

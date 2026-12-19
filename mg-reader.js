@@ -9,6 +9,40 @@
   'use strict';
   if (W.MGReader) return;
 
+  /* ---------- phone layout for the All-in-One PDF Reader (opaque full screen, tidy header, usable zoom) ---------- */
+  (function () {
+    if (D.getElementById('mgPrMobile')) return;
+    var st = D.createElement('style'); st.id = 'mgPrMobile';
+    st.textContent = [
+      '@media (max-width:768px){',
+      '#pdfReaderView{padding:0!important;align-items:stretch!important;background:#07050f!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}',
+      'body.light-mode #pdfReaderView{background:#f4f2fb!important}',
+      '#pdfReaderView::before,#pdfReaderView::after{display:none!important}',
+      '#pdfReaderView .pr-glass-panel{width:100%!important;max-width:none!important;height:100%!important;height:100dvh!important;border-radius:0!important;border:0!important;background:#0b0818!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;animation:none!important;box-shadow:none!important}',
+      'body.light-mode #pdfReaderView .pr-glass-panel{background:#faf9ff!important}',
+      '#pdfReaderView .pr-header{display:grid!important;grid-template-columns:1fr auto;align-items:center;gap:8px 10px;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 10px!important}',
+      '#pdfReaderView .pr-header-title{font-size:15px!important;min-width:0}',
+      '#pdfReaderView .pr-header-user{justify-self:end;max-width:42vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+      '#pdfReaderView .pr-header-btns{grid-column:1/-1;display:grid!important;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px!important}',
+      '#pdfReaderView .pr-icon-btn{min-height:44px;padding:8px 6px!important;font-size:13px!important;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px}',
+      '#pdfReaderView .pr-body{flex-direction:column!important;min-height:0}',
+      '#pdfReaderView .pr-sidebar{width:100%!important;min-width:0!important;max-height:42vh!important;flex-direction:column!important;flex-wrap:nowrap!important;overflow-x:hidden!important;overflow-y:auto!important;border-right:0!important;border-bottom:1px solid rgba(167,139,250,.18)!important;padding:12px!important;gap:8px!important}',
+      '#pdfReaderView .pr-sidebar-section{min-width:0!important;flex-shrink:0}',
+      '#pdfReaderView .pr-sidebar>div[style*="flex:1"]{display:none}',
+      '#pdfReaderView:has(#prClosePdfBtn:not([style*="display:none"]):not([style*="display: none"])) .pr-sidebar{display:none!important}',
+      '#pdfReaderView .pr-canvas-area{padding:10px 6px!important;align-items:flex-start!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}',
+      '#pdfReaderView #pdfPagesContainer{width:max-content!important;min-width:100%}',
+      '#pdfReaderView .pr-placeholder{padding:20px 10px}',
+      '#pdfReaderView .pr-nav-bar{padding:8px 10px calc(env(safe-area-inset-bottom,0px) + 8px)!important;gap:6px!important;justify-content:space-between!important}',
+      '#pdfReaderView .pr-nav-bar .pr-icon-btn{min-height:42px;padding:8px 10px!important}',
+      '#pdfReaderView .pr-zoom{margin-left:0!important}',
+      'body:has(#pdfReaderView.open) #mg-fab{display:none!important}',
+      '#pdfReaderView .pr-nav-input{width:52px;min-height:38px;font-size:16px}',
+      '}'
+    ].join('\n');
+    (D.head || D.documentElement).appendChild(st);
+  })();
+
   var BLOCK = /^(html?|xhtml|shtml|css|scss|sass|less|js|mjs|cjs|jsx|ts|tsx|py|pyw|java|class|jar|c|h|cc|cpp|cxx|hpp|cs|php|rb|go|rs|swift|kt|kts|dart|lua|pl|r|sh|bash|zsh|bat|cmd|ps1|vb|vbs|sql|json|xml|yml|yaml|toml|ini|cfg|conf|svg|exe|dll|apk|msi|bin|dmg|iso)$/i;
   var IMG = /^(jpg|jpeg|png|webp|gif|bmp|avif|heic|heif)$/i;
   var TXT = /^(txt|text|md|log)$/i;

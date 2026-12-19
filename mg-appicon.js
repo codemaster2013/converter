@@ -4,7 +4,7 @@
 
   var KEY = 'mgp_appicon';
   var PACK = [['classic', 'Classic'], ['forest', 'Forest'], ['green', 'Green'], ['space', 'Space'], ['paper', 'Paper'], ['galaxy', 'Galaxy'], ['fire', 'Fire'], ['marble', 'Marble'],
-              ['fur', 'Fur'], ['glow', 'Glow'], ['lilac', 'Lilac'], ['sky', 'Sky'], ['peach', 'Peach'], ['mint', 'Mint'], ['lime', 'Lime'], ['outline', 'Outline']];
+              ['fur', 'Fur'], ['glow', 'Glow'], ['lilac', 'Lilac'], ['sky', 'Sky'], ['peach', 'Peach'], ['mint', 'Mint'], ['lime', 'Lime'], ['outline', 'Outline'], ['christmas', 'Christmas']];
 
   /* ---------------- pure logic (testable without a browser) ---------------- */
   function valid(id) { for (var i = 0; i < PACK.length; i++) if (PACK[i][0] === id) return true; return false; }
@@ -60,7 +60,9 @@
     } catch (e) {}
   }
   function choose(id) { if (!valid(id)) return; put(id); share(id); apply(id); root.__mgAppIconId = id; }
-  function current() { var s = get(); return valid(s) ? s : 'classic'; }
+  /* Christmas icon is the default from 1 Dec to 5 Jan, until the user picks an icon themselves */
+  function season() { var n = new Date(), m = n.getMonth(), d = n.getDate(); return m === 11 || (m === 0 && d <= 5); }
+  function current() { var s = get(); return valid(s) ? s : (season() ? 'christmas' : 'classic'); }
   share(current());
 
   /* ---------------- the picker ---------------- */
@@ -133,7 +135,7 @@
 
   /* ---------------- start-up ---------------- */
   function start() {
-    var s = get(); if (valid(s) && s !== 'classic') { apply(s); root.__mgAppIconId = s; }
+    var s = current(); if (s !== 'classic') { apply(s); root.__mgAppIconId = s; }
     var host = doc.getElementById('settingsModalInner');                    // an "App icon" button in Settings (main page and VIP)
     if (host && !doc.getElementById('mgap-open')) {
       var d = doc.createElement('div'); d.style.cssText = 'margin:14px 0 4px;';
