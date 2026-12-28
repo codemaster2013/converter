@@ -361,6 +361,8 @@ Then open **http://localhost:8080**
 Your files are **never sent to a server**.<br>
 Everything happens locally in your browser.
 
+The website assistant answers questions about MediaGrabber Pro using text retrieved from pages listed in the site map. It runs in your browser, does not send questions or file data to an AI service, and declines questions it cannot ground in the website's content.
+
 <br>
 
 ## 🐞 Feedback
