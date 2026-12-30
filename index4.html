@@ -1,0 +1,76 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#BD5528">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"><title>Aurelia Scanner</title><meta name="description" content="Scan Aurelia Codes, the signature bar codes made in Aurelia QR Studio."><style>
+*{box-sizing:border-box}html,body{min-height:100%}
+body{margin:0;background:#BD5528;display:grid;place-items:center;padding:20px;font:16px/1.6 Inter,system-ui,sans-serif;color:#81766A}
+.card{background:#fff;border:1px solid #E5DCCB;border-radius:22px;padding:32px 28px;max-width:460px;width:100%;box-shadow:0 24px 60px -30px rgba(48,37,31,.7)}
+.k{letter-spacing:.28em;text-transform:uppercase;font-size:11px;color:#B5A17A}
+h1{font:700 26px/1.2 Fraunces,Georgia,serif;color:#30251F;margin:4px 0 6px}p{margin:0}
+label{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin:14px 0 5px}
+input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1px solid #E5DCCB;border-radius:12px;color:#30251F;background:#fff}
+input:focus{outline:2px solid #B5A17A;border-color:#B5A17A}
+button.b{width:100%;margin-top:18px;font:inherit;font-size:16px;font-weight:600;padding:14px;border:0;border-radius:12px;background:#30251F;color:#fff;cursor:pointer;transition:.18s}
+button.b:hover{background:#BD5528}button.b:disabled{opacity:.6;cursor:wait}
+a{color:#BD5528;font-weight:600;text-decoration:none}
+.hl{display:block;width:34px;height:3px;background:#B5A17A;border-radius:2px;margin:14px 0}
+:focus-visible{outline:3px solid #B5A17A;outline-offset:2px}
+@media(min-width:1700px){body{font-size:22px}.card{max-width:640px}h1{font-size:38px}}
+</style>
+<style>.top{display:flex;gap:12px;align-items:center}.cam{display:none;position:relative;margin-top:16px;border-radius:16px;overflow:hidden;background:#000}.cam video{width:100%;display:block}.g{position:absolute;left:8%;right:8%;top:50%;aspect-ratio:3.5/1;transform:translateY(-50%);border:3px solid #fff;border-radius:16px;box-shadow:0 0 0 999px rgba(0,0,0,.45)}.row{display:flex;gap:10px;flex-wrap:wrap}.row button{flex:1;min-width:140px}button.b.alt{background:#fff;color:#30251F;border:1px solid #E5DCCB}button.b.alt:hover{border-color:#BD5528;color:#BD5528;background:#fff}#res{margin-top:16px}.r{border:1px solid #E5DCCB;border-radius:16px;padding:16px;background:#FAF6EE;word-break:break-word}.r b{color:#30251F;font:700 20px Fraunces,Georgia,serif;display:block;margin-bottom:4px}.msg{margin-top:12px;font-size:14px;color:#BD5528;min-height:1.4em}a.b{display:block;text-align:center;margin-top:14px;padding:14px;border-radius:12px;background:#30251F;color:#fff}a.b:hover{background:#BD5528}.t{font-size:13px;margin-top:16px}</style><link rel="icon" href="logo.png"><script>if(matchMedia('(display-mode: standalone)').matches||navigator.standalone){const v=document.querySelector('meta[name=viewport]');if(v)v.content='width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover';document.documentElement.style.touchAction='pan-x pan-y';['gesturestart','gesturechange'].forEach(n=>addEventListener(n,e=>e.preventDefault()))}</script></head><body><main class="card">
+<div class="top"><svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#BD5528"/><path d="M19 42L32 16L45 42M25 34H39" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="52" cy="17" r="3" fill="#fff"/></svg><div><div class="k">Aurelia &middot; QR Atelier</div><h1>Aurelia Scanner</h1></div></div><span class="hl"></span>
+<p>Scan an Aurelia Code, the signature code made of dots, diamonds, leaves, squares or hexagons, with the Aurelia mark. Ordinary QR apps cannot read these codes.</p>
+<div class="row"><button class="b" id="go" type="button">Scan with camera</button><button class="b alt" id="up" type="button">Upload an image</button></div><input type="file" id="f" accept="image/*" hidden>
+<div class="cam" id="cam"><video id="v" playsinline muted></video><div class="g"></div></div>
+<p class="msg" id="msg" role="status"></p><div id="res"></div>
+<p class="t">Tip: fill the frame with the code, hold steady and keep the shapes sharp and well lit. Make your own at <a href="index1.html">Aurelia QR Studio</a>.</p>
+</main><canvas id="c" hidden></canvas><script src="legal.js" defer></script><script>
+var SB={url:"https://xdkxihfcfafhbxlhpqxp.supabase.co",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhka3hpaGZjZmFmaGJ4bGhwcXhwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNDA0MTEsImV4cCI6MjExMjkxNjQxMX0.JYmUog_Ctc8rDLFVWulkAj9xkwdV-NGRUDB4Cuv5uoo"};
+var $=function(i){return document.getElementById(i)},busy=false,stream=null,timer=0;
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function msg(t){$('msg').textContent=t||''}
+function crc12(id){var c=0xFFF;for(var i=3;i>=0;i--){c^=((id>>>(i*8))&255)<<4;for(var b=0;b<8;b++)c=(c&0x800)?((c<<1)^0x80F)&0xFFF:(c<<1)&0xFFF}return c}
+function gray(d){var n=d.length/4,g=new Uint8Array(n);for(var i=0;i<n;i++)g[i]=(d[i*4]*77+d[i*4+1]*150+d[i*4+2]*29)>>8;return g}
+function otsu(g){var h=new Array(256).fill(0),i;for(i=0;i<g.length;i++)h[g[i]]++;var T=g.length,s=0;for(i=0;i<256;i++)s+=i*h[i];var sb=0,wb=0,mx=0,th=128;for(i=0;i<256;i++){wb+=h[i];if(!wb)continue;var wf=T-wb;if(!wf)break;sb+=i*h[i];var mb=sb/wb,mf=(s-sb)/wf,v=wb*wf*(mb-mf)*(mb-mf);if(v>mx){mx=v;th=i}}return th}
+function comps(g,w,h,th,inv){var n=w*h,ink=new Uint8Array(n),seen=new Uint8Array(n),st=new Int32Array(n),out=[],i,x,y;for(i=0;i<n;i++)ink[i]=inv?(g[i]>th?1:0):(g[i]<=th?1:0);
+ for(y=0;y<h;y++)for(x=0;x<w;x++){i=y*w+x;if(!ink[i]||seen[i])continue;var sp=0,x0=x,x1=x,y0=y,y1=y,a=0;st[sp++]=i;seen[i]=1;
+  while(sp){var p=st[--sp],px=p%w,py=(p-px)/w,q;a++;if(px<x0)x0=px;if(px>x1)x1=px;if(py<y0)y0=py;if(py>y1)y1=py;
+   if(px>0){q=p-1;if(ink[q]&&!seen[q]){seen[q]=1;st[sp++]=q}}if(px<w-1){q=p+1;if(ink[q]&&!seen[q]){seen[q]=1;st[sp++]=q}}
+   if(py>0){q=p-w;if(ink[q]&&!seen[q]){seen[q]=1;st[sp++]=q}}if(py<h-1){q=p+w;if(ink[q]&&!seen[q]){seen[q]=1;st[sp++]=q}}}
+  out.push({w:x1-x0+1,h:y1-y0+1,a:a,cx:(x0+x1)/2,cy:(y0+y1)/2,y0:y0,y1:y1})}return out}
+function cols(c,H){var ws=c.filter(function(b){return b.w>=3&&b.h>=3&&b.h<=b.w*2.2&&b.w<=b.h*2.2}).map(function(b){return b.w});
+ if(ws.length<12)ws=c.filter(function(b){return b.w>=3}).map(function(b){return b.w});if(ws.length<12)return[];
+ ws.sort(function(a,b){return a-b});var best=0,bi=0,i,j;for(i=0;i<ws.length;i++){var cnt=0;for(j=0;j<ws.length;j++)if(ws[j]>=ws[i]*.8&&ws[j]<=ws[i]*1.25)cnt++;if(cnt>best){best=cnt;bi=i}}
+ var ds=ws[bi];if(best<12)return[];
+ var k=c.filter(function(b){return b.w>=ds*.7&&b.w<=ds*1.4&&b.h>=ds*.7&&b.h<=H*.95}).sort(function(a,b){return a.cx-b.cx}),out=[],g=null;
+ k.forEach(function(b){if(g&&Math.abs(b.cx-g.sx/g.n)<ds*.5){g.sx+=b.cx;g.n++;g.y0=Math.min(g.y0,b.y0);g.y1=Math.max(g.y1,b.y1)}else{if(g)out.push(g);g={sx:b.cx,n:1,y0:b.y0,y1:b.y1}}});if(g)out.push(g);
+ return out.map(function(g){return{cx:g.sx/g.n,cy:(g.y0+g.y1)/2,h:g.y1-g.y0+1,w:ds}})}
+function pick(c){if(c.length<24)return null;var mh=0,i,j;for(i=0;i<c.length;i++)if(c[i].h>mh)mh=c[i].h;var tol=mh*.07,best=null;
+ for(i=0;i<c.length;i++)for(j=0;j<c.length;j++){var a=c[i],b=c[j],dx=b.cx-a.cx;if(dx<=mh*.5)continue;var sl=(b.cy-a.cy)/dx;if(Math.abs(sl)>.15)continue;
+  var inl=c.filter(function(k){return Math.abs(k.cy-(a.cy+sl*(k.cx-a.cx)))<=tol});if(!best||inl.length>best.length)best=inl}
+ return best&&best.length>=24?best.sort(function(p,q){return p.cx-q.cx}):null}
+function bars(w){for(var rev=0;rev<2;rev++){var a=rev?w.slice().reverse():w,hmax=a[0].h,hmin=a[1].h;if(hmax<hmin*1.6)continue;
+ var q=a.map(function(b){return Math.max(0,Math.min(3,Math.round((b.h-hmin)/(hmax-hmin)*3)))}),id=0,j,c=0;
+ for(j=0;j<16;j++)id=id*4+q[2+j];for(j=0;j<6;j++)c=c*4+q[18+j];if(id>0&&crc12(id)===c)return id}return null}
+function windows(s){for(var o=0;o+24<=s.length;o++){var w=s.slice(o,o+24),dx=[],i;for(i=1;i<24;i++)dx.push(w[i].cx-w[i-1].cx);var med=dx.slice().sort(function(a,b){return a-b})[11];
+ if(dx.some(function(v){return v<med*.7||v>med*1.3}))continue;var id=bars(w);if(id!==null)return id}return null}
+function decode(im){var w=im.width,h=im.height,g=gray(im.data),t=otsu(g),ts=[t,Math.round(t*.85),Math.round(t*1.15)];
+ for(var k=0;k<3;k++)for(var inv=0;inv<2;inv++){var c=comps(g,w,h,ts[k],inv).filter(function(b){return b.w>=3&&b.h>=3&&b.a>b.w*b.h*.35&&b.h<=h*.95&&b.w<=w*.5});var s=pick(cols(c,h));if(s){var id=windows(s);if(id!==null)return id}}return null}
+function stop(){clearInterval(timer);if(stream)stream.getTracks().forEach(function(t){t.stop()});stream=null;$('cam').style.display='none';$('go').textContent='Scan with camera'}
+async function rpc(f,b){var r=await fetch(SB.url+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:SB.key,Authorization:'Bearer '+SB.key,'Content-Type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw 0;return r.json()}
+const SF_SUF=['co.uk','org.uk','gov.uk','ac.uk','co.in','net.in','org.in','com.au','com.br','co.jp','co.za','com.sg','com.my','co.nz'];
+function sfRoot(h){const p=h.toLowerCase().replace(/^www\./,'').replace(/\.$/,'').split('.');return p.slice(SF_SUF.includes(p.slice(-2).join('.'))?-3:-2).join('.')}
+function sfNorm(x){const q=[];x.searchParams.forEach((v,k)=>{if(!/^(utm_|fbclid|gclid|mc_|igshid)/i.test(k))q.push(k+'='+v)});q.sort();let p=x.pathname;try{p=decodeURIComponent(p)}catch(e){}
+p=p.replace(/[\s\u0000-\u001f\u200b-\u200f\u2060\ufeff]+/g,'').replace(/\\/g,'/').replace(/\/{2,}/g,'/').replace(/[\/.]+$/,'').replace(/\/(index|default)\.(html?|php|aspx?)$/i,'').replace(/[\/.]+$/,'').toLowerCase();
+return x.hostname.toLowerCase().replace(/^www\./,'').replace(/\.+$/,'')+p+(q.length?'?'+q.join('&'):'')}
+function sfOld(x){const q=[];x.searchParams.forEach((v,k)=>{if(!/^(utm_|fbclid|gclid|mc_|igshid)/i.test(k))q.push(k+'='+v)});q.sort();return x.hostname.toLowerCase().replace(/^www\./,'')+x.pathname.replace(/\/+$/,'')+(q.length?'?'+q.join('&'):'')}
+async function sfSha(t){return[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('')}
+async function sfHashes(list){const o=[];for(const x of list)if(x){const n=sfNorm(x);for(const c of new Set([n,n+'/index.html',sfOld(x)]))o.push(await sfSha(c),await sfSha(sfRoot(x.hostname)))}return o}
+async function done(id){stop();msg('Code found. One moment…');try{var r=await rpc('aur_resolve',{p_id:id});if(r){var bu=null;try{var tg=String(r.target).trim();bu=new URL(/^[a-z][a-z0-9+.-]*:/i.test(tg)?tg:'https://'+tg)}catch(e){}if(bu&&/^https?:$/.test(bu.protocol)&&await rpc('blocked_check',{p_hashes:await sfHashes([bu])})!=='none'){$('res').innerHTML='';return msg('This destination is blocked on Aurelia QR.')}}if(!r){$('res').innerHTML='';return msg('This Aurelia Code is not recognised or is no longer active.')}
+ msg('');var t=String(r.target||''),link=/^https?:\/\//i.test(t),host='';if(link){try{host=new URL(t).hostname}catch(e){link=false}}
+ $('res').innerHTML='<div class="r"><b>'+esc(r.title||'Aurelia Code')+'</b><span style="word-break:break-all">'+esc(t)+'</span></div><p class="t" style="background:#FFF6E5;border:1px solid #C9962B;color:#6B4E0E;border-radius:12px;padding:12px 14px">Aurelia QR is not responsible for anything that happens if you use or visit this content. Check it carefully. You use it at your own risk.</p>'}catch(e){msg('We could not reach the Aurelia service. Please check your connection.')}}
+var cv=$('c'),cx=cv.getContext('2d',{willReadFrequently:true}),vid=$('v');
+function tick(){if(!vid.videoWidth||busy)return;busy=true;var w=Math.min(960,vid.videoWidth),h=Math.round(w*vid.videoHeight/vid.videoWidth);cv.width=w;cv.height=h;cx.drawImage(vid,0,0,w,h);var id=decode(cx.getImageData(0,0,w,h));busy=false;if(id!==null)done(id)}
+$('go').onclick=async function(){if(stream)return stop();msg();$('res').innerHTML='';try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280}}});vid.srcObject=stream;await vid.play();$('cam').style.display='block';$('go').textContent='Stop camera';timer=setInterval(tick,220)}catch(e){stop();msg('Camera access was not granted. You can upload an image instead.')}};
+$('up').onclick=function(){$('f').click()};
+$('f').onchange=function(e){var f=e.target.files[0];e.target.value='';if(!f)return;msg('Reading image…');$('res').innerHTML='';var im=new Image;im.onload=function(){var m=Math.min(1,1100/Math.max(im.naturalWidth,im.naturalHeight));cv.width=Math.round(im.naturalWidth*m);cv.height=Math.round(im.naturalHeight*m);cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(im,0,0,cv.width,cv.height);var id=decode(cx.getImageData(0,0,cv.width,cv.height));if(id!==null)done(id);else msg('No Aurelia Code found. Try a sharper, larger image of the code.')};im.onerror=function(){msg('That image could not be read.')};im.src=URL.createObjectURL(f)};
+</script><script src="site.js"></script>
+</body></html>

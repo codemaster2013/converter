@@ -1,0 +1,35 @@
+{
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/index1.html"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/aurelia-qr-studio.html",
+      "destination": "/index1.html",
+      "permanent": false
+    },
+    {
+      "source": "/settings.html",
+      "destination": "/index3.html",
+      "permanent": false
+    },
+    {
+      "source": "/scan.html",
+      "destination": "/index4.html",
+      "permanent": false
+    },
+    {
+      "source": "/privacy.html",
+      "destination": "/index6.html",
+      "permanent": false
+    },
+    {
+      "source": "/terms.html",
+      "destination": "/index7.html",
+      "permanent": false
+    }
+  ]
+}
